@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Market Team — Squadra di agenti AI per mercati, borsa e simulazioni</title>
+<style>
+:root{
+  --bg:#0b0e14; --panel:#121722; --panel2:#0f131d; --line:#1e2635;
+  --txt:#dce3ef; --mut:#8b95a8; --green:#22c55e; --red:#ef4444; --gold:#f0b90b;
+  --blue:#3b82f6; --purple:#a78bfa; --cyan:#22d3ee; --orange:#fb923c; --pink:#f472b6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px}
+header{background:linear-gradient(90deg,#101623,#0d1420);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:50}
+header h1{font-size:17px;letter-spacing:.5px}
+header h1 b{color:var(--gold)}
+.stato{display:flex;gap:10px;align-items:center;margin-left:auto;font-size:12px;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;background:var(--panel2);border-bottom:1px solid var(--line);position:sticky;top:53px;z-index:40}
+nav button{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:8px 13px;border-radius:9px;cursor:pointer;font-size:13px}
+nav button:hover{border-color:var(--blue)}
+nav button.on{background:#1c2b45;border-color:var(--blue);color:#fff}
+main{max-width:1400px;margin:0 auto;padding:16px}
+.page{display:none}
+.page.on{display:block}
+h2{font-size:16px;margin-bottom:12px;color:#fff}
+h3{font-size:14px;margin:10px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.asset{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.asset .top{display:flex;justify-content:space-between;align-items:baseline}
+.asset .nm{font-weight:600;font-size:15px}
+.asset .pr{font-size:16px;font-weight:700;margin:6px 0 2px}
+.up{color:var(--green)} .dn{color:var(--red)}
+.meta{color:var(--mut);font-size:11.5px;margin-top:4px}
+canvas.spark{width:100%;height:46px;margin-top:6px}
+button.btn{background:#1c2b45;border:1px solid var(--blue);color:#fff;padding:8px 14px;border-radius:9px;cursor:pointer;font-size:13px}
+button.btn:hover{background:#24365a}
+button.btn.g{background:#123a24;border-color:var(--green)} button.btn.g:hover{background:#175230}
+button.btn.r{background:#3a1616;border-color:var(--red)} button.btn.r:hover{background:#4d1d1d}
+button.btn.y{background:#3a2f10;border-color:var(--gold)} button.btn.y:hover{background:#4d3b13}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.btn.sm{padding:5px 10px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chatbox{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.msg{border-radius:12px;padding:10px 13px;max-width:88%;white-space:pre-wrap;line-height:1.45;font-size:13.5px}
+.msg.me{align-self:flex-end;background:#1d2c4a;border:1px solid #2c4270}
+.msg.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.msg .who{font-size:11px;font-weight:700;margin-bottom:5px;letter-spacing:.4px}
+.msg .azioni{margin-top:9px;display:flex;gap:7px;flex-wrap:wrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:10.5px;font-weight:600;margin-right:5px}
+.t-mkt{background:#0e3a2a;color:var(--green)} .t-an{background:#14213f;color:var(--blue)}
+.t-new{background:#3f1d33;color:var(--pink)} .t-ed{background:#3a2f10;color:var(--gold)}
+.t-risk{background:#3a1616;color:var(--red)} .t-boss{background:#2c1d4d;color:var(--purple)}
+input[type=text],input[type=password],select,textarea{background:#0c111b;border:1px solid var(--line);color:var(--txt);padding:9px 12px;border-radius:9px;font-size:13.5px;width:100%}
+input:focus,select:focus{outline:1px solid var(--blue)}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-size:11.5px;text-weight:600;text-transform:uppercase}
+.feed{max-height:44vh;overflow-y:auto;display:flex;flex-direction:column-reverse}
+.fitem{border-left:3px solid var(--blue);padding:7px 10px;margin-top:7px;background:var(--panel2);border-radius:0 9px 9px 0;font-size:12.5px}
+.fitem .t{color:var(--mut);font-size:10.5px}
+.fitem.g{border-color:var(--green)} .fitem.r{border-color:var(--red)} .fitem.y{border-color:var(--gold)} .fitem.p{border-color:var(--purple)}
+.agcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px}
+.agcard h4{font-size:14px;margin-bottom:5px}
+.agcard p{font-size:12px;color:var(--mut);margin-bottom:10px}
+.big{font-size:22px;font-weight:700}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .v{font-size:19px;font-weight:700}
+.kpi .l{color:var(--mut);font-size:11px;margin-top:2px}
+.pill{padding:4px 11px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--panel2)}
+.pill.on{background:#1c2b45;border-color:var(--blue);color:#fff}
+.testrow{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.ok{color:var(--green);font-weight:700} .ko{color:var(--red);font-weight:700}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--mut);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.newsitem{padding:10px 12px;border-bottom:1px solid var(--line)}
+.newsitem a{color:var(--cyan);text-decoration:none;font-weight:600}
+.newsitem .src{color:var(--mut);font-size:11px;margin-top:3px}
+.hero{background:linear-gradient(135deg,#101a2e,#0d1420);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.hero .squad{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:760px){nav{top:auto;position:static}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧠 <b>AI Market Team</b> — la squadra che lavora per te</h1>
+  <div class="stato">
+    <span><span class="dot" id="dotMkt" style="background:#666"></span>Mercati</span>
+    <span><span class="dot" id="dotAI" style="background:#666"></span>AI</span>
+    <span><span class="dot" id="dotSess" style="background:#666"></span>Sessione</span>
+  </div>
+</header>
+
+<nav id="nav">
+  <button data-p="comandante" class="on">🧠 Comandante</button>
+  <button data-p="squadra">👥 Squadra</button>
+  <button data-p="mercati">📈 Mercati</button>
+  <button data-p="grafici">📊 Grafici</button>
+  <button data-p="simulazioni">⧖ Simulazioni</button>
+  <button data-p="notizie">📰 Notizie</button>
+  <button data-p="impara">🎓 Impara</button>
+  <button data-p="test">🧪 Test</button>
+  <button data-p="impostazioni">⚙️ Impostazioni</button>
+</nav>
+
+<main>
+<!-- ============ COMANDANTE ============ -->
+<section class="page on" id="pg-comandante">
+  <div class="hero">
+    <h2>🧠 Il Comandante</h2>
+    <div class="meta">Il boss della squadra: parla con lui, gli chiedi tutto. Può ordinare agli altri agenti, avviare simulazioni, comprare, vendere e decidere. Se serve la tua approvazione, te la chiede qui con i pulsanti.</div>
+    <div class="squad">
+      <span class="tag t-boss">COMANDANTE decide e agisce</span>
+      <span class="tag t-mkt">MERCATO prezzi e scansioni</span>
+      <span class="tag t-an">ANALISTA analisi tecnica</span>
+      <span class="tag t-new">NOTIZIE rassegna stampa</span>
+      <span class="tag t-risk">RISCHIO protezione portafoglio</span>
+      <span class="tag t-ed">MAESTRO formazione</span>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn sm" onclick="Team.riunione()">🤝 Riunione di squadra</button>
+      <button class="btn sm" onclick="Moto.scanManuale()">🔍 Scansiona ora</button>
+      <button class="btn sm" onclick="Notizie.carica(true)">📰 Aggiorna notizie</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr;gap:14px">
+    <div class="card">
+      <div class="chatbox" id="chatBoss"></div>
+      <div class="row">
+        <input type="text" id="inpBoss" placeholder="Scrivi al Comandante... es. come vanno i mercati? / avvia sessione 30m / compra BTC / come va il portafoglio?" onkeydown="if(event.key==='Enter')Chat.bossSend()">
+        <button class="btn" onclick="Chat.bossSend()">Invia ▸</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>📡 Sala operativa — tutto quello che fa la squadra</h3>
+      <div class="feed" id="feedMain"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SQUADRA ============ -->
+<section class="page" id="pg-squadra">
+  <h2>👥 La squadra</h2>
+  <div class="grid g3">
+    <div class="agcard"><h4>📊 AGENTE MERCATO</h4><p>Guarda i prezzi crypto e borsa in tempo reale, fa le scansioni, trova i segnali.</p><button class="btn sm" onclick="Chat.apriAgente('mercato')">💬 Parla con lui</button></div>
+    <div class="agcard"><h4>🔬 AGENTE ANALISTA</h4><p>Analizza i grafici con RSI, EMA e volumi e spiega cosa sta succedendo.</p><button class="btn sm" onclick="Chat.apriAgente('analista')">💬 Parla con lui</button></div>
+    <div class="agcard"><h4>📰 AGENTE NOTIZIE</h4><p>Legge le rassegne stampa di economia e crypto e riassume le notizie che contano.</p><button class="btn sm" onclick="Chat.apriAgente('notizie')">💬 Parla con lui</button></div>
+    <div class="agcard"><h4>🛡️ AGENTE RISCHIO</h4><p>Sorveglia il portafoglio virtuale: esposizione, stop-loss, quanto rischiare.</p><button class="btn sm" onclick="Chat.apriAgente('rischio')">💬 Parla con lui</button></div>
+    <div class="agcard"><h4>🎓 AGENTE MAESTRO</h4><p>Insegna trading, mercati e indicatori a parole semplici, con esempi.</p><button class="btn sm" onclick="Chat.apriAgente('maestro')">💬 Parla con lui</button></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>💬 Chat con <span id="agNome">l'agente</span> <span id="agTag"></span></h3>
+    <div class="chatbox" id="chatAg"></div>
+    <div class="row">
+      <input type="text" id="inpAg" placeholder="Scrivi all'agente..." onkeydown="if(event.key==='Enter')Chat.agSend()">
+      <button class="btn" onclick="Chat.agSend()">Invia ▸</button>
+    </div>
+    <div class="meta">Ogni agente vede i dati reali del momento (prezzi, portafoglio, notizie) quando risponde. Durante le riunioni si passano le informazioni tra loro.</div>
+  </div>
+</section>
+
+<!-- ============ MERCATI ============ -->
+<section class="page" id="pg-mercati">
+  <h2>📈 Mercati in tempo reale</h2>
+  <div class="row"><button class="btn sm" onclick="Mercati.aggiorna(true)">🔄 Aggiorna ora</button><span class="meta" id="mercatiInfo">aggiornamento automatico ogni 60 secondi</span></div>
+  <h3>🪙 Criptovalute <span class="meta">dati Binance in tempo reale</span></h3>
+  <div class="grid g3" id="gridCrypto"></div>
+  <h3>🏛 Borsa: azioni e indici <span class="meta">dati Yahoo Finance</span></h3>
+  <div class="grid g3" id="gridStocks"></div>
+</section>
+
+<!-- ============ GRAFICI ============ -->
+<section class="page" id="pg-grafici">
+  <h2>📊 Grafici professionali</h2>
+  <div class="row">
+    <select id="tvSel" style="max-width:340px" onchange="Grafici.cambia()">
+      <option value="BINANCE:BTCUSDT">Bitcoin — BTC/USDT</option>
+      <option value="BINANCE:ETHUSDT">Ethereum — ETH/USDT</option>
+      <option value="BINANCE:SOLUSDT">Solana — SOL/USDT</option>
+      <option value="NASDAQ:AAPL">Apple — AAPL</option>
+      <option value="NASDAQ:MSFT">Microsoft — MSFT</option>
+      <option value="NASDAQ:NVDA">Nvidia — NVDA</option>
+      <option value="NASDAQ:GOOGL">Alphabet — GOOGL</option>
+      <option value="NASDAQ:TSLA">Tesla — TSLA</option>
+      <option value="SP:SPX">Indice S&P 500</option>
+      <option value="INDEXFTSE:MIB">FTSE MIB — Borsa italiana</option>
+    </select>
+    <span class="meta">Grafico professionale TradingView con indicatori: aggiungi RSI ed EMA dal grafico stesso</span>
+  </div>
+  <div class="card" style="height:560px;padding:4px"><div id="tvBox" style="height:100%"></div></div>
+</section>
+
+<!-- ============ SIMULAZIONI ============ -->
+<section class="page" id="pg-simulazioni">
+  <h2>⧖ Simulazioni di trading (denaro virtuale)</h2>
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="kpi"><div class="v" id="kEquity">—</div><div class="l">Patrimonio totale</div></div>
+    <div class="kpi"><div class="v" id="kCassa">—</div><div class="l">Cassa libera</div></div>
+    <div class="kpi"><div class="v" id="kPos">—</div><div class="l">Posizioni aperte</div></div>
+    <div class="kpi"><div class="v" id="kPnl">—</div><div class="l">Risultato netto</div></div>
+  </div>
+  <div class="card">
+    <h3>Profilo di rischio — decidi tu</h3>
+    <div class="row" id="pillProfilo">
+      <span class="pill" data-r="conservativo" onclick="Moto.setProfilo('conservativo')">🐢 Conservativo</span>
+      <span class="pill" data-r="bilanciato" onclick="Moto.setProfilo('bilanciato')">⚖️ Bilanciato</span>
+      <span class="pill" data-r="aggressivo" onclick="Moto.setProfilo('aggressivo')">🚀 Aggressivo</span>
+    </div>
+    <div class="meta" id="profiloInfo"></div>
+  </div>
+  <div class="card">
+    <h3>Sessione di simulazione — decidi tu quando partire</h3>
+    <div class="row">
+      <button class="btn sm y" onclick="Moto.sessione(5)">⧖ 5 minuti</button>
+      <button class="btn sm y" onclick="Moto.sessione(10)">⧖ 10 minuti</button>
+      <button class="btn sm y" onclick="Moto.sessione(30)">⧖ 30 minuti</button>
+      <button class="btn sm y" onclick="Moto.sessione(60)">⧖ 1 ora</button>
+      <button class="btn sm r" onclick="Moto.stopSessione()">⏹ Ferma</button>
+      <span class="big" id="sessCount" style="margin-left:auto"></span>
+    </div>
+    <div class="meta">Durante la sessione la squadra scansiona i mercati ogni minuto e opera secondo il tuo profilo di rischio. Con 🐢 e ⚖️ ogni acquisto arriva come proposta: decidi tu.</div>
+  </div>
+  <div class="card">
+    <h3>💼 Posizioni aperte</h3>
+    <table id="tabPos"><thead><tr><th>Asset</th><th>Importo</th><th>Ingresso</th><th>Ora</th><th>Stop / Target</th><th>Risultato</th><th></th></tr></thead><tbody></tbody></table>
+    <div class="meta" id="noPos">Nessuna posizione aperta.</div>
+  </div>
+  <div class="card">
+    <h3>✅ Proposte in attesa della tua decisione</h3>
+    <div id="proposte"></div>
+    <div class="meta" id="noProp">Nessuna proposta in attesa.</div>
+  </div>
+  <div class="card">
+    <h3>📈 Andamento del patrimonio</h3>
+    <canvas id="eqChart" style="width:100%;height:180px"></canvas>
+  </div>
+  <div class="card">
+    <h3>🧾 Operazioni chiuse</h3>
+    <table id="tabTrades"><thead><tr><th>Asset</th><th>Importo</th><th>Ingresso→Uscita</th><th>Risultato</th><th>Motivo</th><th>Data</th></tr></thead><tbody></tbody></table>
+    <div class="meta" id="noTrades">Nessuna operazione chiusa.</div>
+  </div>
+</section>
+
+<!-- ============ NOTIZIE ============ -->
+<section class="page" id="pg-notizie">
+  <h2>📰 Notizie di economia e mercati</h2>
+  <div class="row">
+    <button class="btn sm" onclick="Notizie.carica(true)">🔄 Carica le notizie</button>
+    <button class="btn sm" onclick="Notizie.riassunto()">🧠 Riassunto dell'agente NOTIZIE</button>
+  </div>
+  <div class="card"><div id="newsList"><div class="meta">Premi "Carica le notizie": l'agente legge Il Sole 24 Ore Economia, ANSA, CoinTelegraph e Google Notizie (fonti gratuite).</div></div></div>
+</section>
+
+<!-- ============ IMPARA ============ -->
+<section class="page" id="pg-impara">
+  <h2>🎓 Impara con l'agente MAESTRO</h2>
+  <div class="row">
+    <button class="btn sm" onclick="Chat.maestro('Spiegami cosa sono le criptovalute e come funziona il mercato crypto')">Lezione 1: Criptovalute</button>
+    <button class="btn sm" onclick="Chat.maestro('Spiegami la borsa: azioni, indici, come si guadagna')">Lezione 2: La borsa</button>
+    <button class="btn sm" onclick="Chat.maestro('Spiegami RSI e EMA con esempi semplici, e come li usa la squadra')">Lezione 3: RSI ed EMA</button>
+    <button class="btn sm" onclick="Chat.maestro('Spiegami stop-loss, take-profit e gestione del rischio')">Lezione 4: Gestione del rischio</button>
+    <button class="btn sm" onclick="Chat.maestro('Fammi un quiz di 5 domande su trading e mercati, una alla volta')">Quiz finale</button>
+  </div>
+  <div class="card">
+    <div class="chatbox" id="chatMaestro"></div>
+    <div class="row">
+      <input type="text" id="inpMaestro" placeholder="Chiedi qualsiasi cosa al Maestro..." onkeydown="if(event.key==='Enter')Chat.maestroSend()">
+      <button class="btn" onclick="Chat.maestroSend()">Invia ▸</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEST ============ -->
+<section class="page" id="pg-test">
+  <h2>🧪 Test della squadra — verifichi che tutto funziona</h2>
+  <div class="row"><button class="btn" onclick="Test.tutti()">▶ Esegui tutti i test</button><span class="meta">Controlla una per una: le API dei mercati, le notizie, il cervello AI, ogni agente e il motore delle simulazioni.</span></div>
+  <div class="card"><div id="testList"></div></div>
+</section>
+
+<!-- ============ IMPOSTAZIONI ============ -->
+<section class="page" id="pg-impostazioni">
+  <h2>⚙️ Impostazioni</h2>
+  <div class="card">
+    <label>Chiave API DeepSeek (il cervello della squadra)</label>
+    <div class="row">
+      <input type="password" id="inpKey" placeholder="sk-...">
+      <button class="btn" onclick="Cfg.salvaKey()">💾 Salva</button>
+    </div>
+    <div class="meta">La chiave resta solo nel tuo browser (localStorage). Senza chiave gli agenti non possono pensare: i mercati, le simulazioni e i test tecnici funzionano comunque. La trovi su platform.deepseek.com — costa pochi centesimi a migliaia di messaggi.</div>
+    <div class="meta" id="keyStato" style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <h3>Portafoglio virtuale</h3>
+    <div class="row"><button class="btn r sm" onclick="Moto.reset()">🗑 Azzera portafoglio (torna a 1000 € virtuali)</button></div>
+  </div>
+  <div class="card">
+    <h3>Come si usa</h3>
+    <div class="meta" style="line-height:1.7">
+      1. Metti la tua chiave DeepSeek quì sopra e salva.<br>
+      2. Vai su 🧠 Comandante: presentati, chiedi come vanno i mercati, digli "avvia sessione 30 minuti" e guarda la squadra lavorare nella Sala operativa.<br>
+      3. Su ⧖ Simulazioni scegli il tuo profilo di rischio: con 🐢 Conservativo e ⚖️ Bilanciato ogni acquisto arriva come proposta e decidi tu con Approva/Rifiuta.<br>
+      4. Su 🧪 Test puoi verificare in qualsiasi momento che tutti gli agenti e tutte le fonti dati rispondano.<br>
+      5. Tutto è simulato: nessun ordine reale viene mai inviato. I dati: Binance (crypto, real-time), Yahoo Finance (borsa), Il Sole 24 Ore / CoinTelegraph / Google Notizie (stampa), DeepSeek (AI).
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ============================================================
+   AI MARKET TEAM — squadra di agenti AI su un solo cervello
+   Crypto (Binance) + Borsa (Yahoo) + Notizie (RSS) + AI (DeepSeek)
+   ============================================================ */
+
+const CRYPTO=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT'];
+const STOCKS=[{y:'AAPL',n:'Apple'},{y:'MSFT',n:'Microsoft'},{y:'NVDA',n:'Nvidia'},{y:'GOOGL',n:'Alphabet'},{y:'AMZN',n:'Amazon'},{y:'TSLA',n:'Tesla'},{y:'META',n:'Meta'},{y:'^GSPC',n:'S&P 500'},{y:'^IXIC',n:'Nasdaq'},{y:'FTSEMIB.MI',n:'FTSE MIB'}];
+const FEEDS=[
+  {n:'Il Sole 24 Ore — Economia',u:'https://www.ilsole24ore.com/rss/economia.xml'},
+  {n:'ANSA — Economia',u:'https://www.ansa.it/sito/notizie/economia/rss2.xml'},
+  {n:'CoinTelegraph — Crypto',u:'https://cointelegraph.com/rss'},
+  {n:'Google Notizie — Mercati',u:'https://news.google.com/rss/search?q=mercato+finanziario+criptovalute&hl=it&gl=IT&ceid=IT:it'}
+];
+const PROFILI={
+  conservativo:{nome:'🐢 Conservativo',size:5,sl:1,tp:2,max:3,approva:true,desc:'5% per posizione · stop-loss 1% · take-profit 2% · max 3 posizioni · OGNI acquisto richiede la tua approvazione'},
+  bilanciato:{nome:'⚖️ Bilanciato',size:10,sl:1.5,tp:2.5,max:5,approva:true,desc:'10% per posizione · stop-loss 1,5% · take-profit 2,5% · max 5 posizioni · acquisti con tua approvazione'},
+  aggressivo:{nome:'🚀 Aggressivo',size:20,sl:2.5,tp:4,max:8,approva:false,desc:'20% per posizione · stop-loss 2,5% · take-profit 4% · max 8 posizioni · acquisti AUTOMATICI senza approvazione'}
+};
+const DS_URL='https://api.deepseek.com/chat/completions';
+
+/* ---------- stato ---------- */
+let S=carica();
+function carica(){
+  try{
+    const s=JSON.parse(localStorage.getItem('aimt')||'{}');
+    if(!s.cassa&&s.cassa!==0){throw 0}
+    return s;
+  }catch(e){
+    return {cassa:1000,posizioni:[],trades:[],equity:[],proposte:[],profilo:'bilanciato',key:'',counter:1};
+  }
+}
+function salva(){localStorage.setItem('aimt',JSON.stringify(S))}
+function uid(){return 'p'+(S.counter++)}
+function ora(){return new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function eur(v){return v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
+function usd(v){return '$'+v.toLocaleString('en-US',{maximumFractionDigits:v<10?4:2})}
+
+/* ---------- navigazione ---------- */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.getElementById('pg-'+b.dataset.p).classList.add('on');
+  if(b.dataset.p==='grafici')Grafici.cambia();
+  if(b.dataset.p==='simulazioni')Moto.ui();
+});
+
+/* ---------- util web ---------- */
+async function jget(url,ms=15000){
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+async function tget(url,ms=20000){
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.text()}
+  finally{clearTimeout(t)}
+}
+function ema(v,p){if(v.length<p)return null;const k=2/(p+1);let e=v.slice(0,p).reduce((a,b)=>a+b,0)/p;for(let i=p;i<v.length;i++)e=v[i]*k+e*(1-k);return e}
+function rsi(v,p=14){if(v.length<=p)return null;let g=0,l=0;for(let i=1;i<=p;i++){const d=v[i]-v[i-1];d>0?g+=d:l-=d}let ag=g/p,al=l/p;for(let i=p+1;i<v.length;i++){const d=v[i]-v[i-1];ag=(ag*(p-1)+Math.max(d,0))/p;al=(al*(p-1)+Math.max(-d,0))/p}return al===0?100:100-100/(1+ag/al)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ============================================================
+   API MERCATI (tutte gratuite)
+   ============================================================ */
+const Mercati={
+  crypto:{},stocks:{},ultimo:0,
+  async cryptoTutto(){
+    const out={};
+    for(const s of CRYPTO){
+      try{
+        const t=await jget('https://api.binance.com/api/v3/ticker/24hr?symbol='+s,9000);
+        out[s]={prezzo:+t.lastPrice,var:+t.priceChangePercent,vol:+t.quoteVolume,hi:+t.highPrice,lo:+t.lowPrice};
+      }catch(e){}
+    }
+    return out;
+  },
+  async stockQuote(sym){
+    const y='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=5m&range=1d';
+    // Yahoo non parla direttamente col browser: si usa il convertitore gratuito r.jina.ai (o allorigins)
+    let txt=null;
+    try{txt=await tget('https://r.jina.ai/'+y,20000)}catch(e){}
+    if(!txt){try{txt=await tget('https://api.allorigins.win/raw?url='+encodeURIComponent(y),20000)}catch(e){}}
+    if(!txt)throw new Error('fonte non raggiungibile');
+    let d;
+    try{d=JSON.parse(txt)}catch(e){
+      const i=txt.indexOf('{"chart"');if(i<0)throw new Error('formato inatteso');
+      d=JSON.parse(txt.slice(i));
+    }
+    const r=d.chart.result[0];
+    const closes=(r.indicators.quote[0].close||[]).filter(Number.isFinite);
+    const vol=(r.indicators.quote[0].volume||[]);
+    const prezzo=+r.meta.regularMarketPrice||closes[closes.length-1];
+    const prima=closes[0]||prezzo;
+    return {prezzo,var:(prezzo/prima-1)*100,closes,vol,ts:r.timestamp||[],stale:(Date.now()/1000-(r.timestamp?.slice(-1)[0]||0))>1800};
+  },
+  async aggiorna(manuale){
+    const info=document.getElementById('mercatiInfo');
+    if(manuale)info.innerHTML='<span class="spin"></span>aggiorno...';
+    const [c,st]=await Promise.all([this.cryptoTutto(),this.stockPillole()]);
+    this.crypto=c;this.stocks=st;this.ultimo=Date.now();
+    const gc=document.getElementById('gridCrypto');gc.innerHTML='';
+    for(const s of CRYPTO){
+      const d=c[s];if(!d)continue;
+      gc.innerHTML+=`<div class="asset"><div class="top"><span class="nm">${s.replace('USDT','')}</span><span class="${d.var>=0?'up':'dn'}">${d.var>=0?'▲':'▼'} ${d.var.toFixed(2)}%</span></div><div class="pr ${d.var>=0?'up':'dn'}">${usd(d.prezzo)}</div><div class="meta">vol 24h ${(d.vol/1e6).toFixed(0)}M · max ${usd(d.hi)} · min ${usd(d.lo)} · crypto</div></div>`;
+    }
+    const gs=document.getElementById('gridStocks');gs.innerHTML='';
+    for(const it of STOCKS){
+      const d=st[it.y];if(!d)continue;
+      gs.innerHTML+=`<div class="asset"><div class="top"><span class="nm">${it.n}</span><span class="${d.var>=0?'up':'dn'}">${d.var>=0?'▲':'▼'} ${d.var.toFixed(2)}%</span></div><div class="pr ${d.var>=0?'up':'dn'}">${usd(d.prezzo)}</div><div class="meta">${it.y} · borsa ${d.stale?'(ultima chiusura)':'aperta'}</div></div>`;
+    }
+    info.textContent='aggiornato alle '+ora()+' · prossimo automatico tra 60 secondi';
+    setDot('dotMkt',Object.keys(c).length?'var(--green)':'var(--red)');
+    this.disegna();
+  },
+  async stockPillole(){
+    const out={};
+    for(const it of STOCKS){
+      try{const d=await this.stockQuote(it.y);out[it.y]={prezzo:d.prezzo,var:d.var,stale:d.stale};await sleep(350)}
+      catch(e){out[it.y]=null}
+    }
+    return out;
+  },
+  disegna(){/* sparkline riservate alle scansioni per non pesare sulle API */},
+  async klinesCrypto(sym){
+    const k=await jget(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=5m&limit=60`,9000);
+    return k.map(c=>({t:c[0],c:+c[4],v:+c[5]}));
+  }
+};
+setInterval(()=>{Mercati.aggiorna(false)},60000);
+
+/* ============================================================
+   AI — cervello della squadra (DeepSeek)
+   ============================================================ */
+async function ai(messages,{max=900,temp=0.4}={}){
+  if(!S.key)throw new Error('Chiave DeepSeek mancante: mettila in Impostazioni');
+  const r=await fetch(DS_URL,{method:'POST',headers:{'Authorization':'Bearer '+S.key,'Content-Type':'application/json'},
+    body:JSON.stringify({model:'deepseek-chat',messages,max_tokens:max,temperature:temp})});
+  if(!r.ok){let m='HTTP '+r.status;try{const e=await r.json();m=e.error?.message||m}catch(e){}throw new Error('DeepSeek: '+m)}
+  const d=await r.json();
+  setDot('dotAI','var(--green)');
+  return d.choices[0].message.content.trim();
+}
+
+/* ---------- i cinque agenti + il boss ---------- */
+const AGENTI={
+  mercato:{nome:'AGENTE MERCATO',tag:'t-mkt',col:'#22c55e',ruolo:'Sei l\'AGENTE MERCATO di una squadra AI. Il tuo compito: leggere i dati di prezzo reali che ti vengono dati, fare scansioni, individuare i segnali (EMA9 sopra EMA21, RSI 52-68, prezzo in aumento, volumi ok) e riassumere A CHIUNQUE in modo semplice cosa fa il mercato crypto e la borsa adesso. Concreto, numeri alla mano, mai inventati: se un dato manca, dillo.'},
+  analista:{nome:'AGENTE ANALISTA',tag:'t-an',col:'#3b82f6',ruolo:'Sei l\'AGENTE ANALISTA di una squadra AI. Ricevi dati reali di prezzo (prezzo, RSI 14, EMA9, EMA21, volumi) e spieghi LO SCENARIO TECNICO: tendenza, forza, supporti, resistenze, cosa guardare. Onesto: distingui sempre i dati misurati dalle tue interpretazioni, indica i rischi. Max 150 parole, in italiano semplice.'},
+  notizie:{nome:'AGENTE NOTIZIE',tag:'t-new',col:'#f472b6',ruolo:'Sei l\'AGENTE NOTIZIE di una squadra AI. Ricevi i titoli di stampa economia/finanza/crypto e fai la rassegna: le 3-5 notizie che contano per i mercati, ognuna in una riga, segnalando se sono positive, negative o neutre per crypto e borsa. Mai inventare notizie non presenti nei titoli ricevuti.'},
+  rischio:{nome:'AGENTE RISCHIO',tag:'t-risk',col:'#ef4444',ruolo:'Sei l\'AGENTE RISCHIO di una squadra AI. Ricevi il portafoglio virtuale (cassa, posizioni aperte, esposizione, profilo) e valuti: rischio totale, concentrazione, stop abbastanza larghi, cosa fare per proteggere il capitale. Se l\'esposizione è sotto controllo dillo. Breve e diretto, in italiano.'},
+  maestro:{nome:'AGENTE MAESTRO',tag:'t-ed',col:'#f0b90b',ruolo:'Sei l\'AGENTE MAESTRO di una squadra AI: insegni trading, mercati, criptovalute, borsa e indicatori a una persona che non è esperta. Usi paragoni della vita quotidiana, esempi pratici con i dati reali se disponibili, chiudi sempre con un consiglio operativo semplice. In italiano.'}
+};
+const BOSS_RUOLO=`Sei il COMANDANTE, il capo di una squadra di 5 agenti AI specializzati (Mercato, Analista, Notizie, Rischio, Maestro) che operano su una piattaforma di trading simulato con crypto e borsa.
+REGOLE:
+- Parli in italiano, diretto e chiaro, con emoji dove utile. Mai promesse di guadagni, mai fingere dati: usi solo quelli nel CONTESTO.
+- Puoi DECIDERE ED ESEGUIRE AZIONI reali sulla piattaforma. Quando proponi o esegui un'azione usa OBBLIGATORIAMENTE questo blocco (puoi usarlo più volte o nessuna):
+\`\`\`json
+{"azioni":[{"tipo":"sessione","durata":"30m"}]}
+\`\`\`
+Tipi di azione validi:
+{"tipo":"sessione","durata":"5m"|"10m"|"30m"|"1h"}  → avvia una sessione di simulazione
+{"tipo":"stop"}  → ferma la sessione
+{"tipo":"scan"}  → scansiona i mercati adesso
+{"tipo":"compra","simbolo":"BTCUSDT"|"NVDA","importo":100}  → compra (virtuale)
+{"tipo":"vendi","simbolo":"BTCUSDT"}  → chiudi la posizione
+{"tipo":"notizie"}  → aggiorna le notizie
+{"tipo":"riunione"}  → convoca la riunione di tutta la squadra
+- Con i profili 🐢 Conservativo e ⚖️ Bilanciato gli acquisti arrivano all'utente come proposte da approvare; con 🚀 Aggressivo vengono eseguiti subito. Dichiara sempre cosa hai fatto.
+- Il resto della squadra lavora per te: quando serve puoi citare cosa hanno detto (te lo passano nel CONTESTO).`;
+
+function contesto(){
+  const cr=Mercati.crypto||{},st=Mercati.stocks||{};
+  const cryptoRighe=CRYPTO.filter(s=>cr[s]).map(s=>`${s.replace('USDT','')} ${usd(cr[s].prezzo)} ${cr[s].var>=0?'+':''}${cr[s].var.toFixed(2)}%`).join(' · ');
+  const stockRighe=STOCKS.filter(x=>st[x.y]).map(x=>`${x.n} ${usd(st[x.y].prezzo)} ${st[x.y].var>=0?'+':''}${st[x.y].var.toFixed(2)}%`).join(' · ');
+  const pos=S.posizioni.map(p=>`${p.nome}: ingresso ${p.entry.toFixed(4)}, ora ${p.ultimo?.toFixed(4)||'?'}`).join(' · ');
+  const ult=(S.trades.slice(-3).map(t=>`${t.nome} ${t.pnl>=0?'+':''}${eur(t.pnl)} (${t.motivo})`)).join(' · ');
+  return `CONTESTO AGGIORNATO ALLE ${ora()}
+Prezzi crypto: ${cryptoRighe||'non ancora caricati (usa azione scan)'}
+Borsa: ${stockRighe||'non ancora caricati'}
+Portafoglio: cassa ${eur(S.cassa)}, posizioni aperte ${S.posizioni.length}${pos?' ('+pos+')':''}, profilo ${PROFILI[S.profilo].nome}, operazioni recenti: ${ult||'nessuna'}
+Sessione: ${Sess.active?'ATTIVA fino a '+new Date(Sess.endsAt).toLocaleTimeString('it-IT'):'ferma'}
+Ultime notizie: ${(Notizie.titoli.slice(0,5).join(' | '))||'non ancora caricate (usa azione notizie)'}`;
+}
+
+/* ---------- esecuzione azioni del boss ---------- */
+function parseAzioni(testo){
+  const out=[];
+  const re=/```json\s*([\s\S]*?)```/g;let m;
+  while((m=re.exec(testo))){
+    try{const j=JSON.parse(m[1]);
+      if(Array.isArray(j.azioni))out.push(...j.azioni.filter(a=>a&&a.tipo));
+    }catch(e){}
+  }
+  return out;
+}
+async function eseguiAzioni(azioni,logTo){
+  for(const a of azioni){
+    await sleep(200);
+    if(a.tipo==='sessione'){await Moto.sessione(parseInt(a.durata)||30);logTo(`⧖ Sessione avviata (${a.durata||'30m'})`)}
+    else if(a.tipo==='stop'){Moto.stopSessione();logTo('⏹ Sessione fermata')}
+    else if(a.tipo==='scan'){const r=await Moto.scanManuale();logTo('🔍 Scansione eseguita: '+r)}
+    else if(a.tipo==='notizie'){await Notizie.carica(false);logTo('📰 Notizie aggiornate')}
+    else if(a.tipo==='riunione'){Team.riunione();logTo('🤝 Riunione convocata')}
+    else if(a.tipo==='compra'){
+      const sim=String(a.simbolo||'').toUpperCase();
+      const res=await Moto.comandaAcquisto(sim,Number(a.importo)||null,'Comandante');
+      logTo(res);
+    }
+    else if(a.tipo==='vendi'){
+      const res=Moto.comandaVendita(String(a.simbolo||'').toUpperCase(),'Comandante');
+      logTo(res);
+    }
+  }
+}
+
+/* ============================================================
+   CHAT UI
+   ============================================================ */
+const Chat={
+  bossHist:[],agHist:[],agAttivo:'mercato',maestroHist:[],
+  bolla(box,who,col,txt,azioni){
+    const d=document.createElement('div');d.className='msg ai';
+    d.innerHTML=(who?`<div class="who" style="color:${col}">${who}</div>`:'')+'<div class="tx"></div>';
+    d.querySelector('.tx').textContent=txt;
+    if(azioni&&azioni.length){
+      const bar=document.createElement('div');bar.className='azioni';
+      azioni.forEach(a=>{const b=document.createElement('button');b.className='btn sm';b.textContent=a.label;b.onclick=()=>{b.remove();a.fn()};bar.appendChild(b)});
+      d.appendChild(bar);
+    }
+    box.appendChild(d);box.scrollTop=box.scrollHeight;
+    return d;
+  },
+  pensa(box,who,col){
+    const d=this.bolla(box,who,col,'<penso>');
+    d.querySelector('.tx').innerHTML='<span class="spin"></span>sta pensando...';
+    return d;
+  },
+  async bossSend(){
+    const inp=document.getElementById('inpBoss');const q=inp.value.trim();if(!q)return;
+    inp.value='';const box=document.getElementById('chatBoss');
+    const me=document.createElement('div');me.className='msg me';me.textContent=q;box.appendChild(me);
+    const d=this.pensa(box,'COMANDANTE','#a78bfa');
+    this.bossHist.push({role:'user',content:q+'\n\n'+contesto()});
+    try{
+      let r=await ai([{role:'system',content:BOSS_RUOLO},...this.bossHist.slice(-8)],{max:900,temp:0.5});
+      this.bossHist.push({role:'assistant',content:r});
+      const az=parseAzioni(r);
+      d.remove();
+      this.bolla(box,'COMANDANTE','#a78bfa',r.replace(/```json[\s\S]*?```/g,''));
+      await eseguiAzioni(az,(m)=>Feed.push('p','🧠 Comandante: '+m));
+    }catch(e){
+      d.querySelector('.tx').textContent='⚠️ '+e.message;
+    }
+  },
+  apriAgente(id){
+    this.agAttivo=id;const a=AGENTI[id];
+    document.getElementById('agNome').textContent=a.nome;
+    const tag=document.getElementById('agTag');tag.innerHTML=`<span class="tag ${a.tag}">${a.nome}</span>`;
+    const box=document.getElementById('chatAg');box.innerHTML='';
+    this.bolla(box,a.nome,a.col,'Pronto! Sono '+a.nome+'. Posso usare i dati reali di mercato e portafoglio. Cosa ti serve?');
+  },
+  async agSend(){
+    const inp=document.getElementById('inpAg');const q=inp.value.trim();if(!q)return;
+    inp.value='';const id=this.agAttivo,a=AGENTI[id];const box=document.getElementById('chatAg');
+    const me=document.createElement('div');me.className='msg me';me.textContent=q;box.appendChild(me);
+    const d=this.pensa(box,a.nome,a.col);
+    const histKey='agHist_'+id;if(!this[histKey])this[histKey]=[];
+    this[histKey].push({role:'user',content:q+'\n\n'+contesto()});
+    try{
+      const r=await ai([{role:'system',content:a.ruolo},...this[histKey].slice(-8)],{max:700,temp:0.4});
+      this[histKey].push({role:'assistant',content:r});
+      d.remove();this.bolla(box,a.nome,a.col,r);
+      Feed.push('p','💬 '+a.nome+' ha risposto a una domanda');
+    }catch(e){d.querySelector('.tx').textContent='⚠️ '+e.message}
+  },
+  async maestro(q){
+    const box=document.getElementById('chatMaestro');
+    if(q){const me=document.createElement('div');me.className='msg me';me.textContent=q;box.appendChild(me)}
+    else return this.maestroSend();
+    const a=AGENTI.maestro;const d=this.pensa(box,a.nome,a.col);
+    this.maestroHist.push({role:'user',content:q+'\n\n'+contesto()});
+    try{
+      const r=await ai([{role:'system',content:a.ruolo},...this.maestroHist.slice(-6)],{max:900,temp:0.5});
+      this.maestroHist.push({role:'assistant',content:r});
+      d.remove();this.bolla(box,a.nome,a.col,r);
+    }catch(e){d.querySelector('.tx').textContent='⚠️ '+e.message}
+  },
+  maestroSend(){
+    const inp=document.getElementById('inpMaestro');const q=inp.value.trim();if(!q)return;
+    inp.value='';this.maestro(q);
+  }
+};
+
+/* ============================================================
+   FEED — sala operativa
+   ============================================================ */
+const Feed={
+  items:[],
+  push(classe,testo){
+    this.items.unshift({t:ora(),x:testo});if(this.items.length>150)this.items.pop();
+    const box=document.getElementById('feedMain');
+    const d=document.createElement('div');d.className='fitem '+classe;
+    d.innerHTML=`<div class="t">${this.items[0].t}</div>`;d.appendChild(Object.assign(document.createElement('div'),{textContent:testo}));
+    box.prepend(d);
+    while(box.children.length>150)box.lastChild.remove();
+  }
+};
+
+/* ============================================================
+   TEAM — riunioni e comunicazione tra agenti
+   ============================================================ */
+const Team={
+  async riunione(){
+    const box=document.getElementById('chatBoss');
+    Feed.push('p','🤝 Riunione di squadra convocata');
+    const d=Chat.pensa(box,'COMANDANTE','#a78bfa');
+    await Mercati.aggiorna(false).catch(()=>{});
+    const ctx=contesto();
+    const briefs={};
+    for(const [id,a] of Object.entries(AGENTI)){
+      if(id==='maestro')continue;
+      try{
+        briefs[id]=await ai([{role:'system',content:a.ruolo+'\nSei in RIUNIONE DI SQUADRA con i colleghi e il Comandante. Dai il tuo briefing: massimo 60 parole, solo fatti utili per la decisione del Comandante.'},{role:'user',content:ctx}],{max:250,temp:0.35});
+        Feed.push(id==='rischio'?'r':'g','💬 '+a.nome+': '+briefs[id].slice(0,140)+'…');
+      }catch(e){briefs[id]='(non disponibile: '+e.message+')'}
+    }
+    const sintesiPrompt=ctx+'\n\nBRIEFING DELLA SQUADRA:\n'+Object.entries(briefs).map(([k,v])=>'- '+AGENTI[k].nome+': '+v).join('\n')+'\n\nDa Comandante: scrivi la tua decisione operativa al capo (l\'utente), includi il blocco azioni json se vuoi eseguire qualcosa.';
+    try{
+      let r=await ai([{role:'system',content:BOSS_RUOLO},{role:'user',content:sintesiPrompt}],{max:800,temp:0.45});
+      d.remove();
+      Chat.bolla(box,'COMANDANTE','#a78bfa','📋 RIUNIONE DI SQUADRA\n\n'+Object.entries(briefs).map(([k,v])=>'— '+AGENTI[k].nome+': '+v).join('\n\n')+'\n\n🧠 DECISIONE DEL COMANDANTE:\n'+r.replace(/```json[\s\S]*?```/g,''));
+      Feed.push('y','🧠 Comandante ha deciso: '+r.replace(/```json[\s\S]*?```/g,'').slice(0,160)+'…');
+      await eseguiAzioni(parseAzioni(r),(m)=>Feed.push('p','🧠 '+m));
+    }catch(e){d.querySelector('.tx').textContent='⚠️ '+e.message}
+  }
+};
+
+/* ============================================================
+   NOTIZIE — RSS gratuiti
+   ============================================================ */
+const Notizie={
+  titoli:[],
+  async carica(manuale){
+    const box=document.getElementById('newsList');
+    if(manuale)box.innerHTML='<div class="meta"><span class="spin"></span>leggo le fonti: Sole 24 Ore, ANSA, CoinTelegraph, Google Notizie...</div>';
+    let news=[];
+    for(const f of FEEDS){
+      let txt=null;
+      try{txt=await tget('https://api.allorigins.win/raw?url='+encodeURIComponent(f.u),18000)}catch(e){}
+      let titoliDaFeed=[];
+      if(txt){
+        try{ // XML
+          const doc=new DOMParser().parseFromString(txt,'text/xml');
+          const items=[...doc.querySelectorAll('item')].slice(0,8);
+          titoliDaFeed=items.map(i=>({t:i.querySelector('title')?.textContent||'',l:i.querySelector('link')?.textContent||f.u}));
+        }catch(e){}
+      }
+      if(!titoliDaFeed.length){
+        try{ // fallback: r.jina.ai (markdown)
+          const md=await tget('https://r.jina.ai/'+f.u,20000);
+          const re=/### \[([^\]]+)\]\(([^)]+)\)/g;let m;
+          while((m=re.exec(md))&&titoliDaFeed.length<8)titoliDaFeed.push({t:m[1],l:m[2]});
+          if(!titoliDaFeed.length){const re2=/### (.+)/g;while((m=re2.exec(md))&&titoliDaFeed.length<8)titoliDaFeed.push({t:m[1].replace(/\[|\]\(.*?\)/g,''),l:f.u})}
+        }catch(e){}
+      }
+      titoliDaFeed.forEach(n=>news.push({...n,s:f.n}));
+    }
+    if(!news.length){box.innerHTML='<div class="meta">⚠️ Nessuna fonte raggiungibile adesso. Riprova: le fonti gratuite a volte si riposano un minuto.</div>';return}
+    this.titoli=news.map(n=>n.t).slice(0,20);
+    box.innerHTML=news.slice(0,25).map(n=>`<div class="newsitem"><a href="${n.l}" target="_blank">${n.t}</a><div class="src">${n.s}</div></div>`).join('');
+    Feed.push('g','📰 '+news.length+' notizie caricate');
+  },
+  async riassunto(){
+    if(!this.titoli.length){await this.carica(true)}
+    if(!this.titoli.length)return;
+    const box=document.getElementById('newsList');
+    const d=document.createElement('div');d.className='card';d.style.margin='10px 0';
+    d.innerHTML='<div class="meta"><span class="spin"></span>l\'agente NOTIZIE sta leggendo '+this.titoli.length+' titoli...</div>';
+    box.prepend(d);
+    try{
+      const r=await ai([{role:'system',content:AGENTI.notizie.ruolo},{role:'user',content:'Titoli delle ultime ore:\n'+this.titoli.join('\n')}],{max:600,temp:0.35});
+      d.innerHTML='<h3>📰 Rassegna dell\'agente NOTIZIE</h3>';d.appendChild(Object.assign(document.createElement('div'),{textContent:r}));
+      Feed.push('g','📰 Agente NOTIZIE: rassegna pronta');
+    }catch(e){d.innerHTML='<div class="meta">⚠️ '+e.message+'</div>'}
+  }
+};
+
+/* ============================================================
+   MOTO — motore simulazioni (portafoglio, sessioni, scansioni)
+   ============================================================ */
+const Sess={active:false,endsAt:0,timer:null,startEq:0,nscans:0};
+const Moto={
+  setProfilo(p){
+    S.profilo=p;salva();
+    document.querySelectorAll('#pillProfilo .pill').forEach(x=>x.classList.toggle('on',x.dataset.r===p));
+    document.getElementById('profiloInfo').textContent='Profilo attivo: '+PROFILI[p].nome+' — '+PROFILI[p].desc;
+    Feed.push('y','👤 Profilo impostato: '+PROFILI[p].nome);
+    this.ui();
+  },
+  equity(){return S.cassa+S.posizioni.reduce((a,p)=>a+p.importo*((p.ultimo||p.entry)/p.entry),0)},
+  async sessione(min){
+    if(Sess.active)return Feed.push('r','⏹ Sessione già attiva fino alle '+new Date(Sess.endsAt).toLocaleTimeString('it-IT'));
+    Sess.active=true;Sess.endsAt=Date.now()+min*60000;Sess.startEq=this.equity();Sess.nscans=0;
+    setDot('dotSess','var(--gold)');
+    Feed.push('y','⧖ Sessione di '+min+' minuti AVVIATA (patrimonio iniziale '+eur(Sess.startEq)+')');
+    Sess.timer=setInterval(async()=>{
+      if(!Sess.active)return;
+      if(Date.now()>=Sess.endsAt)return this.stopSessione('durata completata');
+      await this.scan('sessione');
+    },60000);
+    this.scan('sessione');
+    this.ui();
+  },
+  stopSessione(motivo){
+    if(!Sess.active)return;
+    clearInterval(Sess.timer);Sess.active=false;
+    const eq=this.equity();const d=eq-Sess.startEq;
+    Feed.push(d>=0?'g':'r','⏹ Sessione FINITA ('+motivo+'): patrimonio '+eur(eq)+' ('+(d>=0?'+':'')+eur(d)+' rispetto all\'inizio, '+Sess.nscans+' scansioni)');
+    setDot('dotSess','#666');
+    this.ui();
+  },
+  async scanManuale(){await this.scan('manuale');return 'fatto, guarda la Sala operativa'},
+  async scan(origine){
+    const risultati=[];
+    // crypto
+    for(const s of CRYPTO){
+      try{
+        const k=await Mercati.klinesCrypto(s);
+        const ch=k.slice(0,-1);const closes=ch.map(c=>c.c);const vols=ch.map(c=>c.v);
+        const e9=ema(closes,9),e21=ema(closes,21),rv=rsi(closes),last=closes[closes.length-1],prev=closes[closes.length-2];
+        const rv5=vols.slice(-5).reduce((a,b)=>a+b,0)/5,rb=vols.slice(-25,-5).reduce((a,b)=>a+b,0)/20;
+        const vr=rb>0?rv5/rb:0;
+        const segn=e9>e21&&rv>=52&&rv<=68&&last>prev&&vr>=0.75;
+        const score=Math.max(0,Math.min(100,35+(e9>e21?20:-20)+(rv>=52&&rv<=68?15:-10)+(vr>=1.1?15:vr>=0.75?5:-10)+(last>prev?10:-5)));
+        risultati.push({tipo:'crypto',sim:s,nome:s.replace('USDT',''),prezzo:last,rsi:rv,e9,e21,vr,segn,score});
+      }catch(e){}
+    }
+    // borsa
+    for(const it of STOCKS){
+      try{
+        const d=await Mercati.stockQuote(it.y);
+        if(d.closes.length<30)continue;
+        const closes=d.closes;const vols=d.vol;
+        const e9=ema(closes,9),e21=ema(closes,21),rv=rsi(closes),last=d.prezzo,prev=closes[closes.length-2];
+        const rv5=vols.slice(-5).reduce((a,b)=>a+(b||0),0)/5,rb=vols.slice(-25,-5).reduce((a,b)=>a+(b||0),0)/20;
+        const vr=rb>0?rv5/rb:1;
+        const segn=!d.stale&&e9>e21&&rv>=52&&rv<=68&&last>prev&&vr>=0.75;
+        const score=Math.max(0,Math.min(100,35+(e9>e21?20:-20)+(rv>=52&&rv<=68?15:-10)+(vr>=1.1?15:vr>=0.75?5:-10)+(last>prev?10:-5)));
+        risultati.push({tipo:'borsa',sim:it.y,nome:it.n,prezzo:last,rsi:rv,e9,e21,vr,segn,score,stale:d.stale});
+      }catch(e){}
+      await sleep(300);
+    }
+    if(origine==='sessione')Sess.nscans++;
+    risultati.sort((a,b)=>b.score-a.score);
+    const segni=risultati.filter(r=>r.segn);
+    Feed.push('g','🔍 Scansione: '+risultati.length+' asset analizzati ('+origine+'), '+(segni.length+' segnale/i')+(risultati[0]?'. Migliore: '+risultati[0].nome+' '+risultati[0].score+'/100 (RSI '+(risultati[0].rsi||0).toFixed(0)+')':''));
+    const P=PROFILI[S.profilo];
+    for(const r of segni){
+      if(S.posizioni.length>=P.max){Feed.push('r','⚠️ '+r.nome+': segnale, ma numero massimo posizioni raggiunto');continue}
+      if(S.posizioni.find(p=>p.sim===r.sim)){continue}
+      if(P.approva){
+        const id=uid();
+        S.proposte.push({id,sim:r.sim,nome:r.nome,tipo:r.tipo,prezzo:r.prezzo,score:r.score});
+        salva();
+        Feed.push('y','✅ PROPOSTA per te: '+r.nome+' a '+r.prezzo+' (score '+r.score+') — decidi tu');
+      }else{
+        this.apri(r,'acquisto automatico (profilo aggressivo)');
+      }
+    }
+    this.ui();
+  },
+  apri(r,motivo){
+    const P=PROFILI[S.profilo];
+    const importo=Math.min(S.cassa,Math.max(0,Math.round(this.equity()*P.size/100*100)/100));
+    if(importo<1)return Feed.push('r','⚠️ Cassa insufficiente per '+r.nome);
+    const fee=importo*0.001;
+    S.cassa-=importo+fee;
+    const p={id:uid(),sim:r.sim,nome:r.nome,tipo:r.tipo,importo,entry:r.prezzo,ultimo:r.prezzo,
+      stop:r.prezzo*(1-P.sl/100),target:r.prezzo*(1+P.tp/100),fee,aperto:new Date().toISOString(),motivo};
+    S.posizioni.push(p);salva();
+    Feed.push('g','💼 ACQUISTATO (virtuale): '+r.nome+' — '+eur(importo)+' a '+r.prezzo+' · stop '+p.stop.toFixed(4)+' · target '+p.target.toFixed(4));
+    this.ui();return p;
+  },
+  chiudi(p,prezzo,motivo){
+    const i=S.posizioni.indexOf(p);if(i<0)return;
+    S.posizioni.splice(i,1);
+    const varP=prezzo/p.entry-1;
+    const feeU=p.importo*0.001;
+    const pnl=varP*p.importo-feeU;
+    S.cassa+=p.importo+varP*p.importo-feeU;
+    S.trades.unshift({nome:p.nome,importo:p.importo,entry:p.entry,exit:prezzo,pnl,motivo:(motivo||'')+(varP>=0?'':''),quando:new Date().toLocaleString('it-IT')});
+    if(S.trades.length>100)S.trades.pop();
+    salva();
+    Feed.push(pnl>=0?'g':'r','🧾 CHIUSO '+p.nome+': '+(pnl>=0?'+':'')+eur(pnl)+' ('+motivo+')');
+    this.ui();
+  },
+  async comandaAcquisto(sim,importo,chi){
+    const it=STOCKS.find(x=>x.y===sim.toUpperCase());
+    const cr=CRYPTO.includes(sim.toUpperCase());
+    if(!it&&!cr)return '⚠️ Simbolo non conosciuto: '+sim;
+    const nome=cr?sim.toUpperCase().replace('USDT',''):it.n;
+    let prezzo;
+    if(cr){try{const t=await jget('https://api.binance.com/api/v3/ticker/price?symbol='+sim.toUpperCase(),9000);prezzo=+t.price}catch(e){return '⚠️ Prezzo non disponibile per '+sim}}
+    else{try{const d=await Mercati.stockQuote(it.y);prezzo=d.prezzo}catch(e){return '⚠️ Prezzo non disponibile per '+sim}}
+    const P=PROFILI[S.profilo];
+    if(P.approva){
+      const id=uid();
+      S.proposte.push({id,sim:cr?sim.toUpperCase():it.y,nome,tipo:cr?'crypto':'borsa',prezzo,score:null,importoRichiesto:importo});
+      salva();this.ui();
+      return '✅ Proposta creata per '+nome+' a '+prezzo+': la trovi in ⧖ Simulazioni, decidi tu (profilo '+P.nome+')';
+    }
+    const r={sim:cr?sim.toUpperCase():it.y,nome,tipo:cr?'crypto':'borsa',prezzo};
+    this.apri(r,chi?'ordine di '+chi:'acquisto manuale');
+    return '💼 Acquistato '+nome+' a '+prezzo+' (importo automatico secondo profilo '+P.nome+')';
+  },
+  comandaVendita(sim,chi){
+    const p=S.posizioni.find(x=>x.sim.toUpperCase()===String(sim).toUpperCase());
+    if(!p)return '⚠️ Nessuna posizione aperta su '+sim;
+    this.chiudi(p,p.ultimo||p.entry,'ordine di '+(chi||'utente'));
+    return '🧾 Posizione '+p.nome+' chiusa';
+  },
+  approva(id){
+    const i=S.proposte.findIndex(x=>x.id===id);if(i<0)return;
+    const r=S.proposte.splice(i,1)[0];salva();
+    this.apri(r,'approvata da te');
+  },
+  rifiuta(id){
+    const i=S.proposte.findIndex(x=>x.id===id);if(i<0)return;
+    const r=S.proposte.splice(i,1)[0];salva();
+    Feed.push('r','❌ Proposta rifiutata: '+r.nome);
+    this.ui();
+  },
+  async monitor(){
+    if(!S.posizioni.length){this.ui();return}
+    const prezzi={};
+    for(const s of [...new Set(S.posizioni.filter(p=>p.tipo==='crypto').map(p=>p.sim))]){
+      try{const t=await jget('https://api.binance.com/api/v3/ticker/price?symbol='+s,8000);prezzi[s]=+t.price}catch(e){}
+    }
+    for(const it of STOCKS.filter(x=>S.posizioni.some(p=>p.tipo==='borsa'&&p.sim===x.y))){
+      try{const d=await Mercati.stockQuote(it.y);prezzi[it.y]=d.prezzo;await sleep(300)}catch(e){}
+    }
+    for(const p of [...S.posizioni]){
+      const pr=prezzi[p.sim];if(!pr)continue;
+      p.ultimo=pr;
+      if(pr<=p.stop)this.chiudi(p,pr,'stop-loss raggiunto');
+      else if(pr>=p.target)this.chiudi(p,pr,'take-profit raggiunto');
+    }
+    S.equity.push({t:ora(),v:+this.equity().toFixed(2)});
+    if(S.equity.length>400)S.equity.shift();
+    salva();this.ui();
+  },
+  reset(){
+    S={cassa:1000,posizioni:[],trades:[],equity:[],proposte:[],profilo:S.profilo,key:S.key,counter:1};
+    salva();this.setProfilo(S.profilo);this.ui();Feed.push('y','🗑 Portafoglio azzerato: 1000 € virtuali');
+  },
+  ui(){
+    const eq=this.equity();
+    document.getElementById('kEquity').textContent=eur(eq);
+    document.getElementById('kEquity').className='v '+(eq>=1000?'up':'dn');
+    document.getElementById('kCassa').textContent=eur(S.cassa);
+    document.getElementById('kPos').textContent=S.posizioni.length+' / '+PROFILI[S.profilo].max;
+    const pnl=eq-1000;
+    const kp=document.getElementById('kPnl');kp.textContent=(pnl>=0?'+':'')+eur(pnl);kp.className='v '+(pnl>=0?'up':'dn');
+    document.querySelectorAll('#pillProfilo .pill').forEach(x=>x.classList.toggle('on',x.dataset.r===S.profilo));
+    document.getElementById('profiloInfo').textContent='Profilo attivo: '+PROFILI[S.profilo].nome+' — '+PROFILI[S.profilo].desc;
+    const tb=document.querySelector('#tabPos tbody');tb.innerHTML='';
+    document.getElementById('noPos').style.display=S.posizioni.length?'none':'block';
+    for(const p of S.posizioni){
+      const varP=((p.ultimo||p.entry)/p.entry-1)*100;
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${p.tipo==='borsa'?'🏛':'🪙'} ${p.nome}</td><td>${eur(p.importo)}</td><td>${p.entry.toFixed(4)}</td><td>${(p.ultimo||p.entry).toFixed(4)}</td><td>${p.stop.toFixed(4)} / ${p.target.toFixed(4)}</td><td class="${varP>=0?'up':'dn'}">${varP>=0?'+':''}${varP.toFixed(2)}%</td>`;
+      const td=document.createElement('td');
+      const b=document.createElement('button');b.className='btn sm r';b.textContent='Vendi';b.onclick=()=>Moto.chiudi(p,p.ultimo||p.entry,'venduto da te');
+      td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
+    }
+    const pr=document.getElementById('proposte');pr.innerHTML='';
+    document.getElementById('noProp').style.display=S.proposte.length?'none':'block';
+    for(const r of S.proposte){
+      const d=document.createElement('div');d.className='fitem y';
+      d.innerHTML=`<b>PROPOSTA: ${r.nome}</b> a ${r.prezzo}${r.score?` (score ${r.score}/100)`:''} — ${eur(Math.max(0,Math.round(eq*PROFILI[S.profilo].size/100*100)/100))} secondo profilo<br>`;
+      const ok=document.createElement('button');ok.className='btn sm g';ok.textContent='✅ Approva';ok.onclick=()=>Moto.approva(r.id);
+      const no=document.createElement('button');no.className='btn sm r';no.textContent='❌ Rifiuta';no.onclick=()=>Moto.rifiuta(r.id);
+      d.appendChild(ok);d.appendChild(no);pr.appendChild(d);
+    }
+    const tt=document.querySelector('#tabTrades tbody');tt.innerHTML='';
+    document.getElementById('noTrades').style.display=S.trades.length?'none':'block';
+    for(const t of S.trades.slice(0,30)){
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${t.nome}</td><td>${eur(t.importo)}</td><td>${t.entry.toFixed(4)} → ${t.exit.toFixed(4)}</td><td class="${t.pnl>=0?'up':'dn'}">${t.pnl>=0?'+':''}${eur(t.pnl)}</td><td>${t.motivo}</td><td>${t.quando}</td>`;
+      tt.appendChild(tr);
+    }
+    this.eqChart();
+    const sc=document.getElementById('sessCount');
+    if(Sess.active)sc.textContent='⏱ '+Math.max(0,Math.round((Sess.endsAt-Date.now())/1000))+'s';
+    else sc.textContent='';
+  },
+  eqChart(){
+    const c=document.getElementById('eqChart');if(!c)return;
+    const dpr=window.devicePixelRatio||1;
+    const w=c.clientWidth||600,h=180;c.width=w*dpr;c.height=h*dpr;
+    const ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+    const data=S.equity.length>1?S.equity:[{v:1000},{v:this.equity()}].map(x=>x.v);
+    const vals=(S.equity.length>1?S.equity.map(x=>x.v):[1000,this.equity()]);
+    const mn=Math.min(...vals),mx=Math.max(...vals);const range=(mx-mn)||1;
+    ctx.strokeStyle='#1e2635';ctx.beginPath();
+    for(let i=0;i<=4;i++){const y=10+i*(h-20)/4;ctx.moveTo(30,y);ctx.lineTo(w-5,y);ctx.stroke()}
+    const up=vals[vals.length-1]>=vals[0];
+    ctx.strokeStyle=up?'#22c55e':'#ef4444';ctx.lineWidth=2;ctx.beginPath();
+    vals.forEach((v,i)=>{const x=30+i*(w-40)/(vals.length-1);const y=10+(1-(v-mn)/range)*(h-20);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+    ctx.stroke();
+    ctx.fillStyle='#8b95a8';ctx.font='11px sans-serif';
+    ctx.fillText(mx.toFixed(0)+' €',2,14);ctx.fillText(mn.toFixed(0)+' €',2,h-8);
+  }
+};
+setInterval(()=>{Moto.monitor()},15000);
+setInterval(()=>{if(Sess.active){Moto.ui()}},1000);
+
+/* ============================================================
+   GRAFICI — TradingView
+   ============================================================ */
+const Grafici={
+  camb(){
+    const sim=document.getElementById('tvSel').value;
+    const box=document.getElementById('tvBox');box.innerHTML='';
+    const d=document.createElement('div');d.className='tradingview-widget-container';d.style.height='100%';
+    d.innerHTML=`<div class="tradingview-widget-container__widget" style="height:100%"></div>`;
+    box.appendChild(d);
+    const s=document.createElement('script');s.type='text/javascript';s.async=true;
+    s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    s.innerHTML=JSON.stringify({autosize:true,symbol:sim,interval:'60',theme:'dark',style:'1',locale:'it',hide_side_toolbar:false,allow_symbol_change:true,save_image:false,calendar:false});
+    d.appendChild(s);
+  }
+};
+
+/* ============================================================
+   TEST — verifica di ogni pezzo
+   ============================================================ */
+const Test={
+  riga(nome){
+    const box=document.getElementById('testList');
+    const d=document.createElement('div');d.className='testrow';
+    d.innerHTML=`<span>${nome}</span><span class="spin" id="t-${Test.n}">in corso</span>`;
+    box.prepend(d);return d.querySelector('span:last-child');
+  },
+  fine(el,ok,det){el.className=ok?'ok':'ko';el.textContent=ok?'✅ FUNZIONA':'❌ PROBLEMA'+(det?' — '+det:'')},
+  async tutti(){
+    const box=document.getElementById('testList');box.innerHTML='';
+    Feed.push('y','🧪 Test completo avviato');
+    // 1 Binance
+    let el=this.riga('1. API Criptovalute (Binance)');let ok=false;
+    try{const t=await jget('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT',10000);ok=+t.price>0;this.fine(el,ok,'BTC '+t.price)}catch(e){this.fine(el,false,e.message)}
+    // 2 Yahoo borsa
+    el=this.riga('2. API Borsa (Yahoo via convertitore)');
+    try{const d=await Mercati.stockQuote('AAPL');this.fine(el,d.prezzo>0,'AAPL '+d.prezzo)}catch(e){this.fine(el,false,e.message)}
+    // 3 notizie
+    el=this.riga('3. API Notizie (RSS gratuiti)');
+    try{const n=await this.testNews();this.fine(el,n,'titoli letti: '+n)}catch(e){this.fine(el,false,e.message)}
+    // 4 DeepSeek
+    el=this.riga('4. Cervello AI (DeepSeek)');
+    try{const r=await ai([{role:'user',content:'Rispondi solo con la parola: PRONTO'}],{max:10,temp:0});this.fine(el,r.includes('PRONTO'),r.slice(0,30))}catch(e){this.fine(el,false,e.message)}
+    // 5 motori
+    el=this.riga('5. Motore simulazioni (apri/chiudi posizione)');
+    try{
+      const snap=JSON.stringify(S);
+      const p={id:'t',sim:'BTCUSDT',nome:'BTC',tipo:'crypto',importo:100,entry:100,ultimo:100,stop:99,target:102,fee:0.1,aperto:new Date().toISOString(),motivo:'test'};
+      S.posizioni.push(p);this.chiudiTest(p,102,'take-profit simulato');
+      const okT=S.trades.length&&S.cassa>0;S=JSON.parse(snap);salva();
+      this.fine(el,okT,okT?'apertura e chiusura corrette':'errore interno');
+    }catch(e){this.fine(el,false,e.message)}
+    // 6 ogni agente
+    for(const [id,a] of Object.entries(AGENTI)){
+      el=this.riga('6. Agente: '+a.nome);
+      try{const r=await ai([{role:'system',content:a.ruolo},{role:'user',content:'Test di collegamento: rispondi in una frase come se fossi operativo.'}],{max:80,temp:0.3});this.fine(el,r.length>10,r.slice(0,40)+'…')}catch(e){this.fine(el,false,e.message)}
+    }
+    // 7 comandante + azioni
+    el=this.riga('7. Comandante (protocollo azioni)');
+    try{
+      const r=await ai([{role:'system',content:BOSS_RUOLO},{role:'user',content:'Avvia subito una scansione. Rispondi e includi il blocco json dell\'azione.'}],{max:200,temp:0});
+      const az=parseAzioni(r);this.fine(el,az.length>0,az.length?'azione riconosciuta: '+az[0].tipo:'nessuna azione nel formato giusto');
+    }catch(e){this.fine(el,false,e.message)}
+    Feed.push('y','🧪 Test completato: guarda i risultati');
+  },
+  chiudiTest(p,prezzo,motivo){
+    const i=S.posizioni.indexOf(p);if(i>=0)S.posizioni.splice(i,1);
+    const varP=prezzo/p.entry-1;
+    S.cassa+=p.importo+varP*p.importo;
+    S.trades.unshift({nome:p.nome,importo:p.importo,entry:p.entry,exit:prezzo,pnl:varP*p.importo,motivo:'TEST',quando:'adesso'});
+  },
+  async testNews(){
+    let txt=null;
+    try{txt=await tget('https://api.allorigins.win/raw?url='+encodeURIComponent(FEEDS[0].u),15000)}catch(e){}
+    if(txt&&txt.includes('<item'))return ([...new DOMParser().parseFromString(txt,'text/xml').querySelectorAll('item')]).length;
+    const md=await tget('https://r.jina.ai/'+FEEDS[0].u,20000);
+    const n=(md.match(/### /g)||[]).length;
+    if(n>0)return n;
+    throw new Error('nessuna fonte raggiungibile');
+  }
+};
+
+/* ---------- config ---------- */
+const Cfg={
+  salvaKey(){
+    S.key=document.getElementById('inpKey').value.trim();salva();
+    document.getElementById('keyStato').textContent=S.key?'✅ Chiave salvata nel browser':'⚠️ Chiave vuota';
+    if(S.key)Feed.push('g','🔑 Cervello AI collegato (DeepSeek)');
+  }
+};
+
+/* ---------- avvio ---------- */
+function setDot(id,col){document.getElementById(id).style.background=col}
+window.addEventListener('resize',()=>Moto.eqChart());
+Feed.push('p','🚀 Piattaforma avviata. Squadra pronta: Comandante, Mercato, Analista, Notizie, Rischio, Maestro');
+Chat.bolla(document.getElementById('chatBoss'),'COMANDANTE','#a78bfa','Ciao capo! 👋 Sono il Comandante della squadra.\n\nLa mia squadra: Mercato (prezzi e scansioni), Analista (analisi tecnica), Notizie (stampa), Rischio (protezione), Maestro (formazione).\n\nChiedimi tutto: "come vanno i mercati?", "avvia sessione 30 minuti", "compra BTC", "convoca la riunione". Se serve la tua approvazione te la chiedo con i pulsanti.\n\nSe i dati non partono: vai su ⚙️ Impostazioni e metti la chiave DeepSeek, poi premi "Scansiona ora".');
+Chat.apriAgente('mercato');
+document.getElementById('inpKey').value=S.key||'';
+document.getElementById('keyStato').textContent=S.key?'✅ Chiave presente nel browser':'⚠️ Nessuna chiave: gli agenti pensano con DeepSeek (Impostazioni)';
+Moto.setProfilo(S.profilo||'bilanciato');
+Moto.ui();
+Mercati.aggiorna(false);
+</script>
+</body>
+</html>
